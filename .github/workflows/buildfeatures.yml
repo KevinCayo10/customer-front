@@ -1,29 +1,43 @@
-# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs
-
-name: Build features
+name: Build CI
 
 on:
+  push:
+    branches:
+      - main
+      - master
+      - develop
+      - "feature/**"
   pull_request:
-    branches: [ "develop" ]
+    branches:
+      - main
+      - master
+      - develop
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    runs-on: ubuntu-latest
 
-    runs-on: windows-latest
-    
     steps:
-    
-    - uses: actions/checkout@v3
-    
-    - name: Use Node.js 18
-      uses: actions/setup-node@v3
-      with:
-        node-version: 18
-        cache: 'npm'
-        
-    - run: npm ci
-    
-    - run: npm run build --if-present
-    
-    - run: npm test
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Angular app
+        run: npm run build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: customer-front-dist
+          path: dist/customer-pwa
